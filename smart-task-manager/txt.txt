@@ -1,0 +1,41 @@
+Components: the header is a component (src/app/header-component/header-component.ts).
+Event binding & handlers: use (click) and (input) in the template and implement methods like onAdd() / onSearch() in the component class.
+@Output + EventEmitter: emit events from the header to the parent (e.g., @Output() add = new EventEmitter<void>()) so the parent (task list or app) can react.
+Two‑way binding / FormsModule: for a live search field you can use [(ngModel)]="search" (requires importing FormsModule in your module — usually AppModule).
+Services + Dependency Injection: for shared state (tasks, filters) prefer a service with a Subject/BehaviorSubject so multiple components stay in sync.
+Router: use routerLink for navigation links if you have routing.
+
+
+Minimal examples
+
+1. header-component.ts (add to component file)
+
+import { Component, Output, EventEmitter } from '@angular/core';
+
+@Component({ /* selector/templateUrl/styleUrls */ })
+export class HeaderComponent {
+  search = '';
+  @Output() add = new EventEmitter<void>();
+  @Output() searchChange = new EventEmitter<string>();
+
+  onAdd() { this.add.emit(); }
+  onSearchChange(value: string) { this.searchChange.emit(value); }
+}
+
+
+2. Template hooks (already added in your header HTML)
+Add button: (click)="onAdd()"
+Search input: (input)="onSearchChange($event.target.value)" or [(ngModel)]="search".
+
+3.Parent usage
+
+<app-header-component (add)="onAddTask()" (searchChange)="onFilter($event)"></app-header-component>
+
+4. If using ngModel, import FormsModule in your module (example)
+import { FormsModule } from '@angular/forms';
+
+@NgModule({
+  imports: [ BrowserModule, FormsModule, /* ... */ ],
+  ...
+})
+export class AppModule {}
